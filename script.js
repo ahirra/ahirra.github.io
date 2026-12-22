@@ -43,3 +43,23 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+// Fill in the footer's "Last Updated" date from the latest commit on GitHub
+(function () {
+  var el = document.getElementById("last-updated");
+  var yr = document.getElementById("copy-year");
+  if (yr) yr.textContent = new Date().getFullYear();
+  if (!el) return;
+
+  function show(d) {
+    if (isNaN(d)) return;
+    var dd = String(d.getDate()).padStart(2, "0");
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    el.textContent = dd + "." + mm + "." + d.getFullYear();
+    el.setAttribute("datetime", d.toISOString().slice(0, 10));
+  }
+
+  fetch("https://api.github.com/repos/ahirra/ahirra.github.io/commits?per_page=1")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (commits) { show(new Date(commits[0].commit.committer.date)); })
+    .catch(function () { show(new Date(document.lastModified)); });
+})();
